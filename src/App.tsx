@@ -23,6 +23,7 @@ import { OrderScreen } from './components/customer/OrderScreen';
 import { PaymentScreen } from './components/customer/PaymentScreen';
 import { CustomerSupportScreen } from './components/customer/CustomerSupportScreen';
 import { CustomerOrdersScreen } from './components/customer/CustomerOrdersScreen';
+import { SuperAdminPortalScreen } from './components/admin/SuperAdminPortalScreen';
 
 export const AppContent: React.FC = () => {
   const { currentScreen } = useApp();
@@ -76,6 +77,8 @@ export const AppContent: React.FC = () => {
       return <CustomerSupportScreen />;
     case 'customerOrders':
       return <CustomerOrdersScreen />;
+    case 'superAdmin':
+      return <SuperAdminPortalScreen />;
     default:
       return <ChoiceScreen />;
   }

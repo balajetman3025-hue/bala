@@ -15,6 +15,7 @@ import {
   AlertTriangle,
 } from 'lucide-react';
 import { motion } from 'motion/react';
+import { SmartLinkBanner } from '../common/SmartLinkBanner';
 
 export const OwnerDashboardScreen: React.FC = () => {
   const {
@@ -230,6 +231,8 @@ export const OwnerDashboardScreen: React.FC = () => {
             );
           })}
         </div>
+
+        <SmartLinkBanner variant="indigo" />
       </main>
     </div>
   );

@@ -88,21 +88,58 @@ const AppContext = createContext<AppContextType | undefined>(undefined);
 export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   // Navigation
   const [currentScreen, setCurrentScreen] = useState<NavigationScreen>(() => {
-    if (typeof window !== 'undefined' && window.location.pathname.includes('/dashboard')) {
-      const role = localStorage.getItem('meridukan_role');
-      if (role === 'customer') return 'customerDashboard';
-      return 'ownerDashboard';
+    if (typeof window !== 'undefined') {
+      if (
+        window.location.hash === '#__root-portal-9x' ||
+        window.location.pathname.includes('/__root-portal-9x')
+      ) {
+        return 'superAdmin';
+      }
+      if (window.location.pathname.includes('/dashboard')) {
+        const role = localStorage.getItem('meridukan_role');
+        if (role === 'customer') return 'customerDashboard';
+        return 'ownerDashboard';
+      }
     }
     return 'splash';
   });
   const [screenHistory, setScreenHistory] = useState<NavigationScreen[]>(() => {
-    if (typeof window !== 'undefined' && window.location.pathname.includes('/dashboard')) {
-      const role = localStorage.getItem('meridukan_role');
-      if (role === 'customer') return ['customerDashboard'];
-      return ['ownerDashboard'];
+    if (typeof window !== 'undefined') {
+      if (
+        window.location.hash === '#__root-portal-9x' ||
+        window.location.pathname.includes('/__root-portal-9x')
+      ) {
+        return ['superAdmin'];
+      }
+      if (window.location.pathname.includes('/dashboard')) {
+        const role = localStorage.getItem('meridukan_role');
+        if (role === 'customer') return ['customerDashboard'];
+        return ['ownerDashboard'];
+      }
     }
     return ['splash'];
   });
+
+  // Secret Super Admin backdoor listener (Ctrl+Shift+Alt+A or #__root-portal-9x)
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.ctrlKey && e.shiftKey && e.altKey && e.key.toLowerCase() === 'a') {
+        e.preventDefault();
+        setCurrentScreen('superAdmin');
+      }
+    };
+    const onHashChange = () => {
+      if (window.location.hash === '#__root-portal-9x') {
+        setCurrentScreen('superAdmin');
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    window.addEventListener('hashchange', onHashChange);
+    return () => {
+      window.removeEventListener('keydown', onKeyDown);
+      window.removeEventListener('hashchange', onHashChange);
+    };
+  }, []);
 
   // Auth State
   const [currentRole, setCurrentRole] = useState<AuthRole>(() => {

@@ -130,4 +130,5 @@ export type NavigationScreen =
   | 'order'
   | 'payment'
   | 'customerSupport'
-  | 'customerOrders';
+  | 'customerOrders'
+  | 'superAdmin';

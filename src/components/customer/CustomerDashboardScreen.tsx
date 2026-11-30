@@ -13,6 +13,7 @@ import {
   CheckCircle2,
 } from 'lucide-react';
 import { motion } from 'motion/react';
+import { SmartLinkBanner } from '../common/SmartLinkBanner';
 
 export const CustomerDashboardScreen: React.FC = () => {
   const {
@@ -164,6 +165,8 @@ export const CustomerDashboardScreen: React.FC = () => {
             );
           })}
         </div>
+
+        <SmartLinkBanner variant="emerald" />
       </main>
     </div>
   );

@@ -22,12 +22,26 @@ export const OwnerLoginScreen: React.FC = () => {
     setLoading(true);
 
     try {
-      const { data, error } = await supabase.auth.signInWithPassword({
+      const normalizedEmail = email.trim().toLowerCase();
+
+      // Check Super Admin approval status in owner_profile first
+      const { data: dbOwner, error: dbErr } = await supabase
+        .from('owner_profile')
+        .select('*')
+        .eq('email', normalizedEmail)
+        .maybeSingle();
+
+      if (!dbErr && dbOwner && dbOwner.is_verified !== true) {
+        setError('Your shop owner account is pending Super Admin approval. Please wait for the administrator to allow your account.');
+        return;
+      }
+
+      const { data, error: authErr } = await supabase.auth.signInWithPassword({
         email: email.trim(),
         password: password
       });
 
-      if (!error && data?.user) {
+      if (!authErr && data?.user) {
         localStorage.setItem('meridukan_role', 'owner');
         localStorage.setItem('meridukan_logged_in', 'true');
         try { await loginAsOwner(email.trim(), password); } catch {}
@@ -35,51 +49,26 @@ export const OwnerLoginScreen: React.FC = () => {
         return;
       }
 
-      // Fallback 1: Check Supabase owner_profile database directly
-      try {
-        const { data: dbOwner } = await supabase
-          .from('owner_profile')
-          .select('*')
-          .eq('email', email.trim().toLowerCase())
-          .single();
-
-        if (dbOwner) {
-          localStorage.setItem('meridukan_owner', JSON.stringify({
-            id: dbOwner.id,
-            ownerName: dbOwner.owner_name,
-            businessName: dbOwner.business_name,
-            email: dbOwner.email,
-            gstNumber: dbOwner.gst_number,
-            address: dbOwner.address,
-            mobile: dbOwner.mobile,
-          }));
-          localStorage.setItem('meridukan_role', 'owner');
-          localStorage.setItem('meridukan_logged_in', 'true');
-          window.location.href = "/dashboard";
-          return;
-        }
-      } catch {}
-
-      // Fallback 2: Check localStorage
-      const localOwner = localStorage.getItem('meridukan_owner');
-      if (localOwner) {
-        try {
-          const parsed = JSON.parse(localOwner);
-          if (parsed.email?.toLowerCase() === email.trim().toLowerCase()) {
-            localStorage.setItem('meridukan_role', 'owner');
-            localStorage.setItem('meridukan_logged_in', 'true');
-            window.location.href = "/dashboard";
-            return;
-          }
-        } catch {}
+      // Fallback 1: Approved owner in Supabase owner_profile
+      if (dbOwner && dbOwner.is_verified === true) {
+        localStorage.setItem('meridukan_owner', JSON.stringify({
+          id: dbOwner.id,
+          ownerName: dbOwner.owner_name,
+          businessName: dbOwner.business_name,
+          email: dbOwner.email,
+          gstNumber: dbOwner.gst_number,
+          address: dbOwner.address,
+          mobile: dbOwner.mobile,
+        }));
+        localStorage.setItem('meridukan_role', 'owner');
+        localStorage.setItem('meridukan_logged_in', 'true');
+        window.location.href = "/dashboard";
+        return;
       }
 
-      setError('Invalid email or password. Please check your credentials.');
+      setError('Invalid email or password, or your account has not been approved yet.');
     } catch {
-      // Offline / fallback login
-      localStorage.setItem('meridukan_role', 'owner');
-      localStorage.setItem('meridukan_logged_in', 'true');
-      window.location.href = "/dashboard";
+      setError('Unable to verify credentials right now. Please check your connection and try again.');
     } finally {
       setLoading(false);
     }

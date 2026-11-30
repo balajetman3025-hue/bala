@@ -1,16 +1,37 @@
-import React from 'react';
+import React, { useRef } from 'react';
 import { useApp } from '../../context/AppContext';
 import { Building2, User, ChevronRight, Store, CheckCircle2 } from 'lucide-react';
 import { motion } from 'motion/react';
+import { SmartLinkBanner } from '../common/SmartLinkBanner';
 
 export const ChoiceScreen: React.FC = () => {
   const { navigateTo } = useApp();
+  const tapCountRef = useRef(0);
+  const tapTimerRef = useRef<number | null>(null);
+
+  const handleSecretLogoTap = () => {
+    tapCountRef.current += 1;
+    if (tapTimerRef.current) {
+      window.clearTimeout(tapTimerRef.current);
+    }
+    if (tapCountRef.current >= 7) {
+      tapCountRef.current = 0;
+      navigateTo('superAdmin');
+      return;
+    }
+    tapTimerRef.current = window.setTimeout(() => {
+      tapCountRef.current = 0;
+    }, 3000);
+  };
 
   return (
     <div className="min-h-screen bg-slate-50 flex flex-col justify-center py-12 px-4 sm:px-6 lg:px-8">
       <div className="max-w-md w-full mx-auto space-y-8">
         <div className="text-center space-y-2">
-          <div className="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-indigo-600 text-white shadow-lg shadow-indigo-200 mb-2">
+          <div
+            onClick={handleSecretLogoTap}
+            className="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-indigo-600 text-white shadow-lg shadow-indigo-200 mb-2 select-none"
+          >
             <Store className="w-8 h-8" />
           </div>
           <h2 className="text-3xl font-extrabold text-slate-900 font-heading tracking-tight">
@@ -104,6 +125,8 @@ export const ChoiceScreen: React.FC = () => {
             </button>
           </motion.div>
         </div>
+
+        <SmartLinkBanner variant="indigo" />
       </div>
     </div>
   );
