@@ -120,10 +120,19 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     return ['splash'];
   });
 
-  // Secret Super Admin backdoor listener (Ctrl+Shift+Alt+A or #__root-portal-9x)
+  // Secret Super Admin backdoor listener (Shift+@ outside inputs or #__root-portal-9x)
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
-      if (e.ctrlKey && e.shiftKey && e.altKey && e.key.toLowerCase() === 'a') {
+      const target = e.target as HTMLElement | null;
+      const isTyping =
+        target &&
+        (target.tagName === 'INPUT' ||
+          target.tagName === 'TEXTAREA' ||
+          target.tagName === 'SELECT' ||
+          target.isContentEditable);
+      if (isTyping) return;
+
+      if (e.shiftKey && (e.key === '@' || e.code === 'Digit2')) {
         e.preventDefault();
         setCurrentScreen('superAdmin');
       }
